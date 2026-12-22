@@ -1,6 +1,6 @@
 # 取证资料库
 
-个人电子数据取证笔记的整理版：**比赛复盘（WriteUp）+ 取证技巧/工具速查 + 法律法规/题库**，共 63 篇 Markdown + 3,933 张图片（约 217 MB）。全部本地存储，Obsidian 可直接作为 vault 打开；AI 代理可直接读取检索。
+个人电子数据取证笔记的整理版：**比赛复盘（WriteUp）+ 取证技巧/工具速查 + 法律法规/题库 + 鉴定文书模板**，共 63 篇 Markdown + 3,933 张图片，另附 4 份鉴定文书模板原件（PDF / DOCX / DOC，约 28 MB），合计约 243 MB。全部本地存储，Obsidian 可直接作为 vault 打开；AI 代理可直接读取检索。
 
 - 源数据：`取证笔记/`（原始文件夹，只读，未修改）——2026-09 已由用户主动移出归档，本库为迁移后的工作副本
 - 机器索引：`index.json`（由 `tools/build-index.ps1` 生成，禁止手改）
@@ -21,7 +21,8 @@
 ├── 02-WriteUp/          ← 比赛复盘，按 年份/文档名/ 归档（md 与图片同目录）
 │   ├── README.md        ← 年份 × 文档 总索引（脚本生成）
 ├── 03-理论知识/         ← 法律法规原文 + 客观题题库（342 题）
-│   ├── README.md        ← 法规/题库导航（脚本生成）
+│   ├── README.md        ← 法规/题库/模板导航（脚本生成）
+│   └── 鉴定文书样例/    ← 4 份鉴定文书模板原件（PDF / DOCX / DOC）
 ├── ocr_paddleocr/       ← Umi-OCR / PaddleOCR OCR（全部截图；<图片文件名>.txt）
 ├── templates/           ← writeup / technique 模板
 └── tools/               ← 维护脚本（Windows PowerShell 5.1+，零第三方依赖）
@@ -43,7 +44,7 @@
 ## 给 AI 的使用说明
 
 1. **优先用检索工具**：`.\tools\search.ps1 <关键词>` 一次搜完 63 篇正文 + 3,933 张截图 OCR（`ocr_paddleocr/`），可用 `-Type` / `-Competition` / `-Year` / `-Stage` / `-Tags` 过滤，`-List` 只看命中哪些文档。命中截图时会回指所属文档；若提示“有 N 篇语料未入索引”，先跑 `.\tools\build-index.ps1`。
-2. 先读本 README，再读 `INDEX.md` 或 `index.json` 选择目标文档（`02-WriteUp/README.md`、`01-取证技巧/README.md`、`03-理论知识/README.md` 是分区导航）。
+2. 先读本 README，再读 `INDEX.md` 或 `index.json` 选择目标文档（`02-WriteUp/README.md`、`01-取证技巧/README.md`、`03-理论知识/README.md` 是分区导航）。`03-理论知识/鉴定文书样例/` 的 4 份模板是二进制原件，未转 Markdown、未做 OCR，也不参与全文检索，需要时直接打开原件。
 3. 检索策略：按 `type` 过滤（writeup / technique / reference / training / quiz）→ 按 `competition`/`year`/`stage` 或 `tags` 过滤 → 打开文档。
 4. 文档内图片为相对路径（相对 md 所在目录），按需打开查看；截图内容先查 `ocr_paddleocr/` 同名文本（Umi/PaddleOCR），再决定是否看图（L2 视觉层）。
 5. **答案信源规则**：答案形态因赛事而异，不统一为单一行格式——2026 广西用 `**答案：**` 行；2024 FIC / 盘古石 / 精武 / 比武复盘把答案放在题干后紧邻的代码块；数证杯、美亚杯等用 `## **N.[题型]…**` 标题 + 正文叙述；部分文档只用 `flag{...}`。检索时以“题干后紧邻内容”为准；需要机器可读结果时跑 `python tools/extract-answers.py --all --json`；截图/OCR 只作证据与佐证，不用于提取答案（噪声隔离，见设计方案 §7.2.1）。
@@ -61,7 +62,7 @@
 | 新增比赛复盘 | `.\tools\new-writeup.ps1 -Competition 美亚杯 -Year 2026 -Stage 决赛`，填模板 → 截图入文档目录 → `python tools/ocr-paddleocr.py --start` → `.\tools\build-index.ps1` |
 | 新增复盘（多文件/Word/PDF） | ① `python tools/docx2md.py <x.docx> <tmp.md> <tmp-img>` / `python tools/pdf2md.py <x.pdf> <tmp.md> <tmp-img>`；② `.\tools\merge-writeup.ps1 -Out <目标md> -Files <列表>`；③ 图入文档目录 → `python tools/ocr-paddleocr.py --start` → 索引 |
 | 新增技巧笔记 | 复制 `templates/technique-template.md` 到对应主题目录，填 frontmatter → 重建索引 |
-| 重建索引 | `.\tools\build-index.ps1`（一并刷新 INDEX.md、index.json 与两个分区 README） |
+| 重建索引 | `.\tools\build-index.ps1`（一并刷新 INDEX.md、index.json 与三个分区 README） |
 | 体检 | `.\tools\check-integrity.ps1`（断链/缺frontmatter/缺H1/乱码/缺OCR/非受控标签） |
 | 答案抽取 | `python tools/extract-answers.py --all --stats` 逐篇统计答案形态与对数；`--json` 输出结构化 pair（method/confidence），不改写原文 |
 | 修 frontmatter | `python tools/fix-frontmatter.py --created-from-git --sync-images --drop-tags 标签A 标签B`（默认 dry-run；加 `--apply` 写入，保留 BOM/CRLF） |
@@ -81,12 +82,13 @@ git checkout -- <文件>                      # 误改后恢复该文件
 
 远程：`origin` → https://github.com/YANGnh/ForensicsKB.git（私有仓库）。首次推送前本地需 `git lfs install`（已配置）；图片修改后 push 会自动走 LFS 上传。仓库级身份：`git config user.name / user.email`（当前为 Windows 用户名，可自行修改）。注意：GitHub LFS 免费额度为 1GB 存储 + 每月 1GB 下载流量（当前图片约 184MB，日常增量推送不受影响，频繁完整克隆会消耗流量）。
 
-## 当前状态（2026-11-03）
+## 当前状态（2026-12-22）
 
+- ✅ 2026-12-22：在 `03-理论知识/鉴定文书样例/` 原样收录 4 份鉴定文书模板原件（2 PDF + 1 DOCX + 1 DOC，约 28 MB）；未解析、未转 Markdown，已列入 `03-理论知识/README.md` 的模板清单
 - ✅ 63 篇全部带 frontmatter / H1 / 统一图片语法（2026-10-29 新增 `03-理论知识` 4 篇：3 部法规原文 + 342 道客观题题库；2026-09-01 新增《2026广西职业技能大赛》初赛/决赛个人赛/决赛团队赛 3 篇，其中团队赛含 docx/pdf 转换，已完成清理与人工校对，status=完整）；2026-11-03 新增《2026 FIC 初赛》《2026 平航杯》《2026 盘古石杯 初赛》3 篇转载题解
-- ✅ 索引：INDEX.md + index.json（63 篇；图片 3,933 张 / 3,961 处引用；index.json 为标准 JSON，可直接被 python/jq 解析）
-- ✅ 目录：`02-WriteUp/` 已按「年份/文档名/」归档，36 篇 md 与 3,439 张图片各自独占目录，正文引用保持裸文件名、零改动
-- ✅ 分区导航：`02-WriteUp/README.md`（年份 × 文档名）+ `01-取证技巧/README.md`（主题 × 文档简介）+ `03-理论知识/README.md`（法规/题库），随索引自动重建
+- ✅ 索引：INDEX.md + index.json（63 篇；图片 3,933 张 / 3,961 处引用；index.json 为标准 JSON，可直接被 python/jq 解析）。4 份鉴定文书模板是附件，不计入 Markdown 索引
+- ✅ 目录：`02-WriteUp/` 已按「年份/文档名/」归档，39 篇 md 与 3,907 张图片各自独占目录，正文引用保持裸文件名、零改动
+- ✅ 分区导航：`02-WriteUp/README.md`（年份 × 文档名）+ `01-取证技巧/README.md`（主题 × 文档简介）+ `03-理论知识/README.md`（法规/题库/鉴定文书模板），随索引自动重建
 - ✅ 图片 OCR：3,933 张图统一使用 `ocr_paddleocr/`（Umi-OCR/PaddleOCR；无文本图写“无可用文本”标记）；检索直接查该目录，查询做 NFKC/中文空格归一化。
 - ✅ 工具链：`tools/search.ps1` 全文检索（正文 + 截图 OCR，支持元数据过滤；会提示未入索引的语料）；受控词表 `tools/tag-vocabulary.json` 由体检校验；`build-index.ps1` 改为扫描三个语料目录（不再依赖手工清单），缺 frontmatter 直接报错终止
 - ⚠️ 待办：`2024-国赛-复盘.md` 因正文有损乱码已从语料排除（原始文件随 `取证笔记/` 一并移出归档，重录后可通过 `tools/new-writeup.ps1` 重新纳入）；若干转载文缺失原图（已注释标记）；个别 `status=待完善` 文档答案留白待补；关键截图 caption/kind 标注（L3 增强，可选）

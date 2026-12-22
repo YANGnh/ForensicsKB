@@ -185,8 +185,13 @@ foreach ($y in $years) {
 
 # 03-理论知识/README.md
 $theory = @($docs | Where-Object { $_.path -like '03-*' } | Sort-Object path)
+$templateDir = Join-Path $Root '03-理论知识\鉴定文书样例'
+$templates = @()
+if (Test-Path -LiteralPath $templateDir) {
+    $templates = @(Get-ChildItem -LiteralPath $templateDir -File | Where-Object { $_.Name -ne 'README.md' -and $_.Extension -ne '.md' } | Sort-Object Name)
+}
 $th = [System.Collections.Generic.List[string]]::new()
-$th.Add('# 理论知识 · 法规与题库')
+$th.Add('# 理论知识 · 法规、题库与鉴定文书')
 $th.Add('')
 $th.Add($stamp)
 $th.Add('')
@@ -198,6 +203,18 @@ foreach ($d in $theory) {
     $rel = $d.path -replace '^03-理论知识/', ''
     $tagStr = (($d.tags | Select-Object -First 5) -join ' ')
     $th.Add("| [$rel]($rel) | $($d.type) | $tagStr | $($d.status) | $(Format-Cell $d.summary) |")
+}
+if ($templates.Count -gt 0) {
+    $th.Add('')
+    $th.Add('## 鉴定文书样例（模板原件）')
+    $th.Add('')
+    $th.Add("另收录 $($templates.Count) 份 Word/PDF 模板原件，未转 Markdown，未纳入全文检索与 OCR；需要时直接打开原件。")
+    $th.Add('')
+    $th.Add('| 文件 | 格式 | 大小 |')
+    $th.Add('|---|---|---|')
+    foreach ($tf in $templates) {
+        $th.Add("| [$($tf.Name)](鉴定文书样例/$($tf.Name)) | $($tf.Extension.TrimStart('.').ToUpper()) | $([Math]::Round($tf.Length / 1MB, 1)) MB |")
+    }
 }
 [System.IO.File]::WriteAllText((Join-Path $Root '03-理论知识\README.md'), ($th -join "`r`n"), $utf8)
 
